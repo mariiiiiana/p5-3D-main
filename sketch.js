@@ -3,6 +3,7 @@ const HEIGHT = 300;
 const RADIUS = 10;
 const AMP = 400;
 const MAX_EDGES = 256;
+const MAX_EDGE_ANGLE = 45;
 
 function preload() {
   song = loadSound("assets/audio.mp3");
@@ -11,7 +12,13 @@ function preload() {
 function setup() {
   createCanvas(windowWidth, windowHeight, WEBGL);
   btn = audioToggleButton(song, 12, 12);
-  cyl = new SpectrumCylinder({ radius: RADIUS, height: HEIGHT, amp: AMP, maxEdges: MAX_EDGES });
+  cyl = new SpectrumCylinder({
+    radius: RADIUS,
+    height: HEIGHT,
+    amp: AMP,
+    maxEdges: MAX_EDGES,
+    maxEdgeAngle: MAX_EDGE_ANGLE,
+  });
 }
 function draw() {
   background(255);

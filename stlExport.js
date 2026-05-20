@@ -2,7 +2,7 @@
 // Expects an object with: { frames: number[][], radius, height, amp }
 
 function spectrumCylinderVertex(cyl, t, i, opts) {
-  const frames = cyl.frames;
+  const frames = opts.frames ?? cyl.frames;
   const tCount = frames.length;
   const e = frames[t];
   const iCount = e.length;
@@ -69,13 +69,18 @@ function spectrumCylinderToSTL(cyl, opts = {}) {
   const iCount = frames[0].length;
   const closeTheta = opts.closeTheta ?? true;
   const name = opts.name ?? "spectrumCylinder";
+  const maxEdgeAngle = opts.maxEdgeAngle ?? cyl.maxEdgeAngle ?? 45;
 
   // Precompute vertices. If some frames have different band counts, clamp to min.
   const minBands = frames.reduce((m, e) => Math.min(m, e?.length ?? 0), iCount);
   if (minBands < 2) throw new Error("Not enough bands to export.");
 
+  const clampedFrames = frames.map((frame) => clampSpectrumSlope(frame, maxEdgeAngle, cyl.height, cyl.amp));
+
   const verts = Array.from({ length: tCount }, (_, t) =>
-    Array.from({ length: minBands }, (_, i) => spectrumCylinderVertex(cyl, t, i, opts))
+    Array.from({ length: minBands }, (_, i) =>
+      spectrumCylinderVertex(cyl, t, i, { ...opts, maxEdgeAngle, frames: clampedFrames })
+    )
   );
 
   let out = `solid ${name}\n`;
